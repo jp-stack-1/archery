@@ -3,24 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>2D 마스터 양궁 게임</title>
+    <title>미니 양궁 게임</title>
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 한글 가독성을 위한 Noto Sans KR 폰트 -->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- 가독성 좋은 Inter & Noto Sans KR 폰트 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Noto Sans KR', sans-serif;
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
             touch-action: manipulation;
             user-select: none;
             -webkit-user-select: none;
         }
         /* 버튼 눌림 효과 */
         .game-btn {
-            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease;
+            transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.2s ease;
         }
         .game-btn:active:not(:disabled) {
-            transform: translateY(2px);
+            transform: translateY(2px) scale(0.98);
         }
         /* 점수 팝업 애니메이션 */
         @keyframes popFloat {
@@ -55,6 +55,30 @@
             width: 100%;
             height: 44px;
         }
+        /* Ko-fi 후원 버튼 스타일 */
+        .kofi-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ffdd57 0%, #ffb347 100%);
+            color: #4a2e00;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+            box-shadow: 0 3px 10px rgba(255, 179, 71, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .kofi-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 14px rgba(255, 179, 71, 0.5);
+        }
+        .kofi-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
     </style>
 </head>
 <body class="bg-sky-100 min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 text-slate-800">
@@ -62,22 +86,31 @@
     <!-- 전체 게임 카드 래퍼 -->
     <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-white flex flex-col">
 
-        <!-- 상단 헤더 -->
-        <header class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-4 py-3 flex items-center justify-between shadow-md z-10">
-            <div class="flex items-center gap-2.5">
-                <span class="text-2xl" aria-hidden="true">🎯</span>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-black tracking-tight leading-none">2D 양궁 마스터</h1>
-                    <p class="text-[11px] text-emerald-100 mt-0.5 font-medium">10발 도전! 정중앙과 바람을 계산하세요.</p>
+        <!-- 상단 헤더 & 4개 국어 선택 드롭다운 -->
+        <header class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-4 py-3 flex items-center justify-between shadow-md z-10 gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-2xl shrink-0" aria-hidden="true">🎯</span>
+                <div class="min-w-0">
+                    <h1 id="header-title" class="text-lg sm:text-xl font-black tracking-tight leading-none truncate">미니 양궁 게임</h1>
+                    <p id="header-subtitle" class="text-[11px] text-emerald-100 mt-0.5 font-medium truncate">10발 도전! 정중앙과 바람을 계산하세요.</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- 4개 국어 선택 드롭다운 -->
+                <select id="langSelect" aria-label="Language" class="bg-white/20 hover:bg-white/30 text-white text-xs font-black px-2 py-1.5 rounded-xl border border-white/35 outline-none cursor-pointer">
+                    <option value="ko" class="text-slate-800">한국어</option>
+                    <option value="en" class="text-slate-800">English</option>
+                    <option value="ja" class="text-slate-800">日本語</option>
+                    <option value="zh" class="text-slate-800">中文</option>
+                </select>
+
                 <div class="bg-white/20 backdrop-blur-sm px-2.5 py-1 rounded-xl text-center min-w-[74px]">
-                    <div class="text-[10px] text-emerald-100 font-bold">최고 기록</div>
+                    <div id="high-score-label" class="text-[10px] text-emerald-100 font-bold">최고 기록</div>
                     <div id="high-score" class="text-sm sm:text-base font-black leading-tight">0 / 100</div>
                 </div>
-                <button id="mute-btn" type="button" class="game-btn bg-white/20 hover:bg-white/30 p-2 rounded-xl text-white" title="소리 켜기/끄기" aria-label="음소거 토글">
+
+                <button id="mute-btn" type="button" class="game-btn bg-white/20 hover:bg-white/30 p-2 rounded-xl text-white" title="Sound Toggle" aria-label="Sound Toggle">
                     <!-- 소리 켜짐 아이콘 -->
                     <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"></path>
@@ -93,7 +126,7 @@
 
         <!-- 난이도 선택 바 -->
         <div class="bg-slate-50 border-b border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-500 pl-1">난이도 선택:</span>
+            <span id="diff-bar-label" class="text-xs font-bold text-slate-500 pl-1">난이도 선택:</span>
             <div class="flex items-center gap-1.5 flex-wrap" id="difficulty-group">
                 <button type="button" data-diff="easy" class="diff-btn game-btn px-3 py-1 rounded-lg text-xs font-bold border">쉬움</button>
                 <button type="button" data-diff="normal" class="diff-btn game-btn px-3 py-1 rounded-lg text-xs font-bold border">보통</button>
@@ -107,22 +140,22 @@
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <div class="flex items-center gap-2">
                     <div class="bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl text-center">
-                        <span class="text-[10px] font-bold text-amber-600 block">남은 화살</span>
+                        <span id="arrows-left-label" class="text-[10px] font-bold text-amber-600 block">남은 화살</span>
                         <span id="arrows-left" class="text-sm sm:text-base font-black text-amber-800">10 / 10</span>
                     </div>
                     <div class="bg-sky-50 border border-sky-200 px-3 py-1 rounded-xl text-center">
-                        <span class="text-[10px] font-bold text-sky-600 block">현재 총점</span>
+                        <span id="total-score-label" class="text-[10px] font-bold text-sky-600 block">총점</span>
                         <span id="total-score" class="text-sm sm:text-base font-black text-sky-800">0 / 100</span>
                     </div>
                 </div>
 
                 <!-- 바람 표시 HUD 배지 -->
-                <div id="wind-badge" class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl flex flex-col items-center min-w-[138px]">
+                <div id="wind-badge" class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl flex flex-col items-center min-w-[144px]">
                     <div class="flex items-center gap-1.5 text-xs font-black text-slate-700 leading-none">
                         <span id="wind-arrow" class="text-sm text-sky-600">•</span>
                         <span id="wind-text">바람 없음 (0.0 m/s)</span>
                     </div>
-                    <!-- 좌우 바람 막대 게이지 -->
+                    <!-- 중앙 기준 좌우 바람 막대 게이지 -->
                     <div class="relative w-full h-1.5 bg-slate-200 rounded-full mt-1.5 overflow-hidden">
                         <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-400 -translate-x-1/2 z-10"></div>
                         <div id="wind-bar-fill" class="absolute top-0 bottom-0 bg-sky-500 rounded-full transition-all duration-300" style="left: 50%; width: 0%;"></div>
@@ -157,6 +190,11 @@
                     <span id="overlay-wind-value">0.0 m/s</span>
                 </div>
 
+                <!-- 좌측 하단 미니 플로팅 Ko-fi 아이콘 버튼 -->
+                <a id="kofiFloatBtn" href="https://ko-fi.com/jeanp48511" target="_blank" rel="noopener noreferrer" aria-label="Ko-fi" title="☕ Ko-fi" class="game-btn absolute bottom-2.5 left-2.5 z-10 w-9 h-9 rounded-full bg-white/75 hover:bg-amber-200/95 backdrop-blur-sm border-2 border-white shadow-md flex items-center justify-center text-base">
+                    ☕
+                </a>
+
                 <!-- 점수 팝업 레이어 -->
                 <div id="popup-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
 
@@ -164,16 +202,16 @@
                 <div id="result-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-20">
                     <div class="bg-white rounded-3xl p-5 sm:p-6 w-full max-w-xs text-center shadow-2xl border-4 border-emerald-400">
                         <div id="result-emoji" class="text-5xl mb-1.5">🏆</div>
-                        <h2 class="text-2xl font-black text-slate-800 mb-0.5">10발 라운드 종료!</h2>
+                        <h2 id="result-title" class="text-2xl font-black text-slate-800 mb-0.5">10발 라운드 종료!</h2>
                         <p id="result-rank-text" class="text-sm font-bold text-emerald-600 mb-3">훌륭한 솜씨입니다!</p>
 
-                        <div class="bg-slate-50 rounded-2xl p-3.5 mb-4 border border-slate-200">
-                            <div class="text-xs font-bold text-slate-500 mb-1">최종 점수 (<span id="result-diff-name">보통</span>)</div>
+                        <div class="bg-slate-50 rounded-2xl p-3.5 mb-3.5 border border-slate-200">
+                            <div class="text-xs font-bold text-slate-500 mb-1"><span id="result-final-label">최종 점수</span> (<span id="result-diff-name">보통</span>)</div>
                             <div class="text-4xl font-black text-slate-900">
-                                <span id="result-total">0</span><span class="text-lg font-bold text-slate-500 ml-1">/ 100점</span>
+                                <span id="result-total">0</span><span id="result-unit" class="text-lg font-bold text-slate-500 ml-1">/ 100점</span>
                             </div>
-                            <div id="result-best-text" class="text-xs font-bold text-slate-500 mt-1.5">
-                                최고 기록: <span id="result-best" class="text-emerald-600 font-black">0</span> / 100
+                            <div class="text-xs font-bold text-slate-500 mt-1.5">
+                                <span id="result-best-label">최고 기록</span>: <span id="result-best" class="text-emerald-600 font-black">0</span> / 100
                             </div>
                             <div id="new-record-badge" class="hidden mt-2 inline-block bg-amber-400 text-amber-950 text-xs font-black px-2.5 py-0.5 rounded-full animate-bounce">
                                 🎉 최고 기록 갱신!
@@ -184,6 +222,9 @@
                             <button id="share-score-btn" type="button" class="game-btn w-full py-2.5 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 text-white font-black text-sm rounded-2xl shadow-md shadow-sky-500/25">
                                 📋 내 점수 & 링크 복사하기
                             </button>
+                            <a id="kofiLink" href="https://ko-fi.com/jeanp48511" target="_blank" rel="noopener noreferrer" class="kofi-btn">
+                                ☕ 개발자에게 커피 한 잔 (Ko-fi)
+                            </a>
                             <button id="restart-btn" type="button" class="game-btn w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-base rounded-2xl shadow-lg shadow-emerald-500/30">
                                 다시 하기 🔄
                             </button>
@@ -195,8 +236,8 @@
             <!-- 하단 조준 게이지 및 발사 버튼 -->
             <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200">
                 <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-1.5">
-                    <span>조준 게이지</span>
-                    <span class="text-emerald-600">정중앙(초록/골드) = 10점</span>
+                    <span id="gauge-label">조준 게이지</span>
+                    <span id="gauge-hint" class="text-emerald-600">정중앙(초록/골드) = 10점</span>
                 </div>
 
                 <!-- 전용 고해상도 서브픽셀 조준 게이지 캔버스 -->
@@ -206,11 +247,11 @@
 
                 <!-- 발사 버튼 -->
                 <button id="shoot-btn" type="button" class="game-btn mt-3 w-full py-3 bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-black text-lg rounded-2xl shadow-lg shadow-orange-500/30 border-b-4 border-orange-700 flex items-center justify-center gap-2">
-                    <span>🏹 발사!</span>
+                    <span id="shoot-btn-text">🏹 발사!</span>
                     <span class="hidden sm:inline text-xs bg-white/25 px-2 py-0.5 rounded-md font-bold">Space</span>
                 </button>
-                <p class="text-center text-[11px] text-slate-400 mt-1.5 font-medium">
-                    버튼 클릭, 게임 화면 터치 또는 <strong class="text-slate-600">스페이스바(Space)</strong>로 발사하세요!
+                <p id="shoot-instruction" class="text-center text-[11px] text-slate-400 mt-1.5 font-medium">
+                    버튼 클릭, 게임 화면 터치 또는 스페이스바(Space)로 발사하세요!
                 </p>
             </div>
         </div>
@@ -220,7 +261,188 @@
         document.addEventListener('DOMContentLoaded', () => {
             /**
              * ==========================================
-             * 1. 안전한 Web Audio API 효과음 매니저
+             * 1. 다국어(ko, en, ja, zh) 번역 사전
+             * ==========================================
+             */
+            const I18N = {
+                ko: {
+                    docTitle: '미니 양궁 게임',
+                    headerTitle: '미니 양궁 게임',
+                    headerSubtitle: '10발 도전! 정중앙과 바람을 계산하세요.',
+                    highScoreLabel: '최고 기록',
+                    diffBarLabel: '난이도 선택:',
+                    diffs: { easy: '쉬움', normal: '보통', hard: '어려움', master: '달인' },
+                    arrowsLeftLabel: '남은 화살',
+                    totalScoreLabel: '총점',
+                    windNone: '바람 없음 (0.0 m/s)',
+                    windLeft: '좌풍',
+                    windRight: '우풍',
+                    gaugeLabel: '조준 게이지',
+                    gaugeHint: '정중앙(초록/골드) = 10점',
+                    shootBtnText: '🏹 발사!',
+                    shootInstruction: '버튼 클릭, 게임 화면 터치 또는 스페이스바(Space)로 발사하세요!',
+                    resultTitle: '10발 라운드 종료!',
+                    resultFinalLabel: '최종 점수',
+                    resultUnit: '/ 100점',
+                    resultBestLabel: '최고 기록',
+                    newRecord: '🎉 최고 기록 갱신!',
+                    shareBtn: '📋 내 점수 & 링크 복사하기',
+                    shareCopied: '✅ 복사 완료! 원하는 곳에 붙여넣으세요',
+                    support: '☕ 개발자에게 커피 한 잔 (Ko-fi)',
+                    restartBtn: '다시 하기 🔄',
+                    missText: '빗나감 (0점)',
+                    ranks: {
+                        90: '전설의 명궁이시네요!',
+                        75: '훌륭한 솜씨입니다!',
+                        50: '좋은 기록이에요!',
+                        0:  '조금만 더 집중해 보세요!'
+                    },
+                    shareText: (diffName, total, maxTotal, emojis, url) => [
+                        `🎯 미니 양궁 게임 결과 [${diffName}]`,
+                        `총점: ${total} / ${maxTotal}점`,
+                        `사격 기록: ${emojis}`,
+                        `과녁 정중앙에 도전해 보세요!`,
+                        `👉 ${url}`
+                    ].join('\n')
+                },
+                en: {
+                    docTitle: 'Mini Archery',
+                    headerTitle: 'Mini Archery',
+                    headerSubtitle: '10-Arrow Challenge! Aim for the bullseye.',
+                    highScoreLabel: 'BEST',
+                    diffBarLabel: 'Difficulty:',
+                    diffs: { easy: 'Easy', normal: 'Normal', hard: 'Hard', master: 'Master' },
+                    arrowsLeftLabel: 'Arrows',
+                    totalScoreLabel: 'Score',
+                    windNone: 'No Wind (0.0 m/s)',
+                    windLeft: 'Left',
+                    windRight: 'Right',
+                    gaugeLabel: 'Aim Gauge',
+                    gaugeHint: 'Center (Green/Gold) = 10 pts',
+                    shootBtnText: '🏹 Shoot!',
+                    shootInstruction: 'Click the button, tap the field, or press Space to shoot!',
+                    resultTitle: '10-Arrow Round Over!',
+                    resultFinalLabel: 'Final Score',
+                    resultUnit: '/ 100 pts',
+                    resultBestLabel: 'Best',
+                    newRecord: '🎉 New High Score!',
+                    shareBtn: '📋 Copy Score & Link',
+                    shareCopied: '✅ Copied! Paste anywhere to share',
+                    support: '☕ Buy Me a Coffee (Ko-fi)',
+                    restartBtn: 'Play Again 🔄',
+                    missText: 'Miss (0)',
+                    ranks: {
+                        90: 'Legendary archer!',
+                        75: 'Awesome shooting!',
+                        50: 'Great score!',
+                        0:  'Keep practicing!'
+                    },
+                    shareText: (diffName, total, maxTotal, emojis, url) => [
+                        `🎯 Mini Archery Result [${diffName}]`,
+                        `Score: ${total} / ${maxTotal} pts`,
+                        `Shots: ${emojis}`,
+                        `Try hitting the bullseye!`,
+                        `👉 ${url}`
+                    ].join('\n')
+                },
+                ja: {
+                    docTitle: 'ミニアーチェリー',
+                    headerTitle: 'ミニアーチェリー',
+                    headerSubtitle: '10本勝負！風を読んでど真ん中を狙おう。',
+                    highScoreLabel: '最高記録',
+                    diffBarLabel: '難易度:',
+                    diffs: { easy: 'かんたん', normal: 'ふつう', hard: 'むずかしい', master: '達人' },
+                    arrowsLeftLabel: '残りの矢',
+                    totalScoreLabel: '合計',
+                    windNone: '無風 (0.0 m/s)',
+                    windLeft: '左風',
+                    windRight: '右風',
+                    gaugeLabel: '照準ゲージ',
+                    gaugeHint: '中央(緑/金) = 10点',
+                    shootBtnText: '🏹 発射！',
+                    shootInstruction: 'ボタン・画面タップ、またはスペースキー(Space)で発射！',
+                    resultTitle: '10本ラウンド終了！',
+                    resultFinalLabel: '最終スコア',
+                    resultUnit: '/ 100点',
+                    resultBestLabel: '最高記録',
+                    newRecord: '🎉 最高記録更新！',
+                    shareBtn: '📋 スコアとリンクをコピー',
+                    shareCopied: '✅ コピーしました！好きな場所に貼り付けてください',
+                    support: '☕ 開発者にコーヒーを贈る (Ko-fi)',
+                    restartBtn: 'もう一度遊ぶ 🔄',
+                    missText: 'ハズレ (0点)',
+                    ranks: {
+                        90: '伝説の名射手です！',
+                        75: '素晴らしい腕前です！',
+                        50: 'ナイススコア！',
+                        0:  'もう少し集中してみましょう！'
+                    },
+                    shareText: (diffName, total, maxTotal, emojis, url) => [
+                        `🎯 ミニアーチェリー 結果 [${diffName}]`,
+                        `合計: ${total} / ${maxTotal}点`,
+                        `記録: ${emojis}`,
+                        `ど真ん中を目指してみよう！`,
+                        `👉 ${url}`
+                    ].join('\n')
+                },
+                zh: {
+                    docTitle: '迷你射箭',
+                    headerTitle: '迷你射箭',
+                    headerSubtitle: '10箭挑战！计算风向瞄准靶心。',
+                    highScoreLabel: '最高分',
+                    diffBarLabel: '难度:',
+                    diffs: { easy: '简单', normal: '普通', hard: '困难', master: '大师' },
+                    arrowsLeftLabel: '剩余箭数',
+                    totalScoreLabel: '总分',
+                    windNone: '无风 (0.0 m/s)',
+                    windLeft: '左风',
+                    windRight: '右风',
+                    gaugeLabel: '瞄准槽',
+                    gaugeHint: '正中(绿/金) = 10分',
+                    shootBtnText: '🏹 发射！',
+                    shootInstruction: '点击按钮、触摸画面或按空格键(Space)发射！',
+                    resultTitle: '10箭回合结束！',
+                    resultFinalLabel: '最终得分',
+                    resultUnit: '/ 100分',
+                    resultBestLabel: '最高分',
+                    newRecord: '🎉 刷新最高分！',
+                    shareBtn: '📋 复制分数和链接',
+                    shareCopied: '✅ 已复制！快去分享给朋友吧',
+                    support: '☕ 请开发者喝杯咖啡 (Ko-fi)',
+                    restartBtn: '再来一局 🔄',
+                    missText: '脱靶 (0分)',
+                    ranks: {
+                        90: '传说中的神射手！',
+                        75: '箭法太棒了！',
+                        50: '很不错的成绩！',
+                        0:  '再集中一点试试吧！'
+                    },
+                    shareText: (diffName, total, maxTotal, emojis, url) => [
+                        `🎯 迷你射箭 战绩 [${diffName}]`,
+                        `总分: ${total} / ${maxTotal}分`,
+                        `射击记录: ${emojis}`,
+                        `快来挑战靶心吧！`,
+                        `👉 ${url}`
+                    ].join('\n')
+                }
+            };
+
+            function getSavedLang() {
+                try {
+                    const v = localStorage.getItem('mini_archery_lang');
+                    if (v && I18N[v]) return v;
+                } catch (e) {}
+                return 'ko';
+            }
+
+            let currentLang = getSavedLang();
+            function t() {
+                return I18N[currentLang] || I18N.ko;
+            }
+
+            /**
+             * ==========================================
+             * 2. 안전한 Web Audio API 효과음 매니저
              * ==========================================
              */
             class SoundManager {
@@ -242,9 +464,7 @@
                                 resumePromise.catch(() => {});
                             }
                         }
-                    } catch (e) {
-                        // 오디오 초기화 실패 시 무시
-                    }
+                    } catch (e) {}
                 }
                 toggleMute() {
                     this.muted = !this.muted;
@@ -253,35 +473,35 @@
                 playShoot() {
                     if (this.muted || !this.ctx) return;
                     try {
-                        const t = this.ctx.currentTime;
+                        const time = this.ctx.currentTime;
                         const osc = this.ctx.createOscillator();
                         const gain = this.ctx.createGain();
                         osc.type = 'triangle';
-                        osc.frequency.setValueAtTime(240, t);
-                        osc.frequency.exponentialRampToValueAtTime(80, t + 0.12);
-                        gain.gain.setValueAtTime(0.3, t);
-                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+                        osc.frequency.setValueAtTime(240, time);
+                        osc.frequency.exponentialRampToValueAtTime(80, time + 0.12);
+                        gain.gain.setValueAtTime(0.3, time);
+                        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
                         osc.connect(gain);
                         gain.connect(this.ctx.destination);
-                        osc.start(t);
-                        osc.stop(t + 0.15);
+                        osc.start(time);
+                        osc.stop(time + 0.15);
                     } catch (e) {}
                 }
                 playHit(score) {
                     if (this.muted || !this.ctx) return;
                     try {
-                        const t = this.ctx.currentTime;
+                        const time = this.ctx.currentTime;
                         const osc = this.ctx.createOscillator();
                         const gain = this.ctx.createGain();
                         osc.type = 'sine';
-                        osc.frequency.setValueAtTime(score >= 9 ? 170 : 120, t);
-                        osc.frequency.exponentialRampToValueAtTime(42, t + 0.11);
-                        gain.gain.setValueAtTime(0.45, t);
-                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+                        osc.frequency.setValueAtTime(score >= 9 ? 170 : 120, time);
+                        osc.frequency.exponentialRampToValueAtTime(42, time + 0.11);
+                        gain.gain.setValueAtTime(0.45, time);
+                        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.13);
                         osc.connect(gain);
                         gain.connect(this.ctx.destination);
-                        osc.start(t);
-                        osc.stop(t + 0.13);
+                        osc.start(time);
+                        osc.stop(time + 0.13);
 
                         if (score === 10) {
                             this.playBullseye();
@@ -293,17 +513,17 @@
                     try {
                         const notes = [523.25, 659.25, 783.99, 1046.50];
                         notes.forEach((freq, idx) => {
-                            const t = this.ctx.currentTime + idx * 0.07;
+                            const time = this.ctx.currentTime + idx * 0.07;
                             const osc = this.ctx.createOscillator();
                             const gain = this.ctx.createGain();
                             osc.type = 'triangle';
-                            osc.frequency.setValueAtTime(freq, t);
-                            gain.gain.setValueAtTime(0.16, t);
-                            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+                            osc.frequency.setValueAtTime(freq, time);
+                            gain.gain.setValueAtTime(0.16, time);
+                            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.25);
                             osc.connect(gain);
                             gain.connect(this.ctx.destination);
-                            osc.start(t);
-                            osc.stop(t + 0.25);
+                            osc.start(time);
+                            osc.stop(time + 0.25);
                         });
                     } catch (e) {}
                 }
@@ -311,18 +531,18 @@
 
             /**
              * ==========================================
-             * 2. 상수 및 DOM 요소 안전 참조
+             * 3. 상수 및 DOM 요소 안전 참조
              * ==========================================
              */
             const TOTAL_ARROWS = 10;
-            const MAX_TOTAL_SCORE = TOTAL_ARROWS * 10; // 100점 만점
-            const MAX_WIND_DISPLAY = 6.0;              // 바람 막대 게이지 최대치 (달인 기준)
+            const MAX_TOTAL_SCORE = TOTAL_ARROWS * 10;
+            const MAX_WIND_DISPLAY = 6.0;
 
             const DIFFICULTIES = {
-                easy:   { name: '쉬움',   omega: 1.8, maxWind: 0.0 },
-                normal: { name: '보통',   omega: 2.8, maxWind: 0.0 },
-                hard:   { name: '어려움', omega: 4.0, maxWind: 3.5 },
-                master: { name: '달인',   omega: 5.6, maxWind: 6.0 }
+                easy:   { omega: 1.8, maxWind: 0.0 },
+                normal: { omega: 2.8, maxWind: 0.0 },
+                hard:   { omega: 4.0, maxWind: 3.5 },
+                master: { omega: 5.6, maxWind: 6.0 }
             };
 
             const canvas = document.getElementById('gameCanvas');
@@ -331,6 +551,19 @@
             const gaugeContainer = document.getElementById('gauge-container');
             const gaugeCanvas = document.getElementById('gaugeCanvas');
             const gCtx = gaugeCanvas ? gaugeCanvas.getContext('2d') : null;
+
+            const langSelect = document.getElementById('langSelect');
+            const headerTitleEl = document.getElementById('header-title');
+            const headerSubtitleEl = document.getElementById('header-subtitle');
+            const highScoreLabelEl = document.getElementById('high-score-label');
+            const diffBarLabelEl = document.getElementById('diff-bar-label');
+            const arrowsLeftLabelEl = document.getElementById('arrows-left-label');
+            const totalScoreLabelEl = document.getElementById('total-score-label');
+            const gaugeLabelEl = document.getElementById('gauge-label');
+            const gaugeHintEl = document.getElementById('gauge-hint');
+            const shootBtnTextEl = document.getElementById('shoot-btn-text');
+            const shootInstructionEl = document.getElementById('shoot-instruction');
+
             const arrowsLeftEl = document.getElementById('arrows-left');
             const totalScoreEl = document.getElementById('total-score');
             const highScoreEl = document.getElementById('high-score');
@@ -344,6 +577,10 @@
             const popupLayer = document.getElementById('popup-layer');
             const shootBtn = document.getElementById('shoot-btn');
             const resultModal = document.getElementById('result-modal');
+            const resultTitleEl = document.getElementById('result-title');
+            const resultFinalLabelEl = document.getElementById('result-final-label');
+            const resultUnitEl = document.getElementById('result-unit');
+            const resultBestLabelEl = document.getElementById('result-best-label');
             const resultEmojiEl = document.getElementById('result-emoji');
             const resultRankTextEl = document.getElementById('result-rank-text');
             const resultDiffNameEl = document.getElementById('result-diff-name');
@@ -351,6 +588,8 @@
             const resultBestEl = document.getElementById('result-best');
             const newRecordBadgeEl = document.getElementById('new-record-badge');
             const shareScoreBtn = document.getElementById('share-score-btn');
+            const kofiLink = document.getElementById('kofiLink');
+            const kofiFloatBtn = document.getElementById('kofiFloatBtn');
             const restartBtn = document.getElementById('restart-btn');
             const muteBtn = document.getElementById('mute-btn');
             const iconSoundOn = document.getElementById('icon-sound-on');
@@ -363,7 +602,7 @@
 
             /**
              * ==========================================
-             * 3. 게임 상태 변수
+             * 4. 게임 상태 변수
              * ==========================================
              */
             const sound = new SoundManager();
@@ -371,12 +610,12 @@
             let gameState = 'aiming'; // 'aiming' | 'flying' | 'gameover'
 
             // 사인파 진자 운동 및 부드러운 속도 보간(lerp) 상태
-            let gaugePhase = 0;                           // 누적 위상(rad)
-            let gaugePos = 0.5;                           // 0.0 ~ 1.0 (0.5 정중앙)
-            let currentOmega = DIFFICULTIES.normal.omega; // 현재 각속도
-            let targetOmega = DIFFICULTIES.normal.omega;  // 목표 각속도
-            const gaugeTrail = [];                        // 잔상(모션 트레일) 좌표 버퍼
-            const MAX_TRAIL_LENGTH = 14;                  // 14 프레임 분량 잔상
+            let gaugePhase = 0;
+            let gaugePos = 0.5;
+            let currentOmega = DIFFICULTIES.normal.omega;
+            let targetOmega = DIFFICULTIES.normal.omega;
+            const gaugeTrail = [];
+            const MAX_TRAIL_LENGTH = 14;
 
             let gaugeW = 500;
             let gaugeH = 44;
@@ -407,7 +646,7 @@
 
             /**
              * ==========================================
-             * 4. 안전한 localStorage 최고 기록 헬퍼 (10발 기준)
+             * 5. 안전한 localStorage 최고 기록 헬퍼
              * ==========================================
              */
             function getHighScore(diffKey) {
@@ -423,38 +662,89 @@
             function setHighScore(diffKey, score) {
                 try {
                     window.localStorage.setItem(`archery2d_10_best_${diffKey}`, String(score));
-                } catch (e) {
-                    // 스토리지 접근 불가 시 무시
-                }
+                } catch (e) {}
             }
 
             /**
              * ==========================================
-             * 5. 점수 & 게임 링크 클립보드 공유 기능
+             * 6. 다국어(i18n) 적용 함수
+             * ==========================================
+             */
+            function getRankMessage(total) {
+                const ranks = t().ranks;
+                if (total >= 90) return ranks[90];
+                if (total >= 75) return ranks[75];
+                if (total >= 50) return ranks[50];
+                return ranks[0];
+            }
+
+            function applyLanguage() {
+                const dict = t();
+                document.documentElement.lang = currentLang;
+                document.title = dict.docTitle;
+                if (langSelect) langSelect.value = currentLang;
+                if (headerTitleEl) headerTitleEl.textContent = dict.headerTitle;
+                if (headerSubtitleEl) headerSubtitleEl.textContent = dict.headerSubtitle;
+                if (highScoreLabelEl) highScoreLabelEl.textContent = dict.highScoreLabel;
+                if (diffBarLabelEl) diffBarLabelEl.textContent = dict.diffBarLabel;
+                if (arrowsLeftLabelEl) arrowsLeftLabelEl.textContent = dict.arrowsLeftLabel;
+                if (totalScoreLabelEl) totalScoreLabelEl.textContent = dict.totalScoreLabel;
+                if (gaugeLabelEl) gaugeLabelEl.textContent = dict.gaugeLabel;
+                if (gaugeHintEl) gaugeHintEl.textContent = dict.gaugeHint;
+                if (shootBtnTextEl) shootBtnTextEl.textContent = dict.shootBtnText;
+                if (shootInstructionEl) shootInstructionEl.textContent = dict.shootInstruction;
+                if (resultTitleEl) resultTitleEl.textContent = dict.resultTitle;
+                if (resultFinalLabelEl) resultFinalLabelEl.textContent = dict.resultFinalLabel;
+                if (resultUnitEl) resultUnitEl.textContent = dict.resultUnit;
+                if (resultBestLabelEl) resultBestLabelEl.textContent = dict.resultBestLabel;
+                if (newRecordBadgeEl) newRecordBadgeEl.textContent = dict.newRecord;
+                if (shareScoreBtn && !shareResetTimer) shareScoreBtn.textContent = dict.shareBtn;
+                if (kofiLink) kofiLink.textContent = dict.support;
+                if (kofiFloatBtn) {
+                    kofiFloatBtn.title = dict.support;
+                    kofiFloatBtn.setAttribute('aria-label', dict.support);
+                }
+                if (restartBtn) restartBtn.textContent = dict.restartBtn;
+
+                diffButtons.forEach((btn) => {
+                    const key = btn.dataset.diff;
+                    const baseName = dict.diffs[key] || key;
+                    const icon = key === 'hard' ? ' 💨' : key === 'master' ? ' 🌪️' : '';
+                    btn.textContent = baseName + icon;
+                });
+
+                if (resultDiffNameEl) {
+                    resultDiffNameEl.textContent = dict.diffs[currentDiff] || currentDiff;
+                }
+                if (gameState === 'gameover' && resultRankTextEl) {
+                    const total = scores.reduce((acc, s) => acc + s, 0);
+                    resultRankTextEl.textContent = getRankMessage(total);
+                }
+
+                updateWindUI();
+            }
+
+            /**
+             * ==========================================
+             * 7. 점수 & 게임 링크 클립보드 공유 기능
              * ==========================================
              */
             function scoreToEmoji(s) {
-                if (s >= 9) return '🟡'; // 골드 (9~10점)
-                if (s >= 7) return '🔴'; // 레드 (7~8점)
-                if (s >= 5) return '🔵'; // 블루 (5~6점)
-                if (s >= 3) return '⚫'; // 블랙 (3~4점)
-                if (s >= 1) return '⚪'; // 화이트 (1~2점)
-                return '❌';             // 미스 (0점)
+                if (s >= 9) return '🟡';
+                if (s >= 7) return '🔴';
+                if (s >= 5) return '🔵';
+                if (s >= 3) return '⚫';
+                if (s >= 1) return '⚪';
+                return '❌';
             }
 
             async function copyShareResult() {
-                const diffName = DIFFICULTIES[currentDiff] ? DIFFICULTIES[currentDiff].name : currentDiff;
+                const dict = t();
+                const diffName = dict.diffs[currentDiff] || currentDiff;
                 const total = scores.reduce((acc, s) => acc + s, 0);
                 const gameUrl = window.location.href;
                 const recordEmojis = scores.map((s) => `${scoreToEmoji(s)}${s}`).join(' ');
-
-                const shareText = [
-                    `🎯 2D 양궁 게임 결과 [${diffName}]`,
-                    `총점: ${total} / ${MAX_TOTAL_SCORE}점`,
-                    `사격 기록: ${recordEmojis}`,
-                    `과녁 정중앙에 도전해 보세요!`,
-                    `👉 ${gameUrl}`
-                ].join('\n');
+                const shareText = dict.shareText(diffName, total, MAX_TOTAL_SCORE, recordEmojis, gameUrl);
 
                 let copied = false;
                 try {
@@ -466,7 +756,6 @@
                     copied = false;
                 }
 
-                // 인앱 브라우저 등 구형 환경용 execCommand 폴백
                 if (!copied) {
                     try {
                         const textarea = document.createElement('textarea');
@@ -481,20 +770,18 @@
                         textarea.select();
                         document.execCommand('copy');
                         document.body.removeChild(textarea);
-                    } catch (err) {
-                        // 최종 복사 실패 시 무시
-                    }
+                    } catch (err) {}
                 }
 
-                // 복사 완료 피드백
                 if (shareScoreBtn) {
                     if (shareResetTimer) clearTimeout(shareResetTimer);
-                    shareScoreBtn.textContent = '✅ 복사 완료! 원하는 곳에 붙여넣으세요';
+                    shareScoreBtn.textContent = dict.shareCopied;
                     shareScoreBtn.classList.remove('from-sky-500', 'to-indigo-500', 'hover:from-sky-600', 'hover:to-indigo-600');
                     shareScoreBtn.classList.add('from-emerald-500', 'to-green-600');
 
                     shareResetTimer = setTimeout(() => {
-                        shareScoreBtn.textContent = '📋 내 점수 & 링크 복사하기';
+                        shareResetTimer = null;
+                        shareScoreBtn.textContent = t().shareBtn;
                         shareScoreBtn.classList.remove('from-emerald-500', 'to-green-600');
                         shareScoreBtn.classList.add('from-sky-500', 'to-indigo-500', 'hover:from-sky-600', 'hover:to-indigo-600');
                     }, 2200);
@@ -503,7 +790,7 @@
 
             /**
              * ==========================================
-             * 6. 바람 생성 및 UI 업데이트 함수
+             * 8. 바람 생성 및 UI 업데이트 함수
              * ==========================================
              */
             function rollWind() {
@@ -521,6 +808,7 @@
             }
 
             function updateWindUI() {
+                const dict = t();
                 const absWind = Math.abs(wind);
                 const formatted = absWind.toFixed(1);
 
@@ -529,7 +817,7 @@
                         windArrowEl.textContent = '•';
                         windArrowEl.className = 'text-sm text-slate-400';
                     }
-                    if (windTextEl) windTextEl.textContent = '바람 없음 (0.0 m/s)';
+                    if (windTextEl) windTextEl.textContent = dict.windNone;
                     if (windBarFillEl) {
                         windBarFillEl.style.left = '50%';
                         windBarFillEl.style.width = '0%';
@@ -546,7 +834,7 @@
                         windArrowEl.className = `text-base font-black ${absWind >= 3.5 ? 'text-rose-500' : 'text-sky-600'}`;
                     }
                     if (windTextEl) {
-                        windTextEl.textContent = `${isRight ? '우풍' : '좌풍'} ${formatted} m/s`;
+                        windTextEl.textContent = `${isRight ? dict.windRight : dict.windLeft} ${formatted} m/s`;
                     }
                     if (windBarFillEl) {
                         windBarFillEl.style.left = isRight ? '50%' : `${50 - pct}%`;
@@ -564,13 +852,12 @@
 
             /**
              * ==========================================
-             * 7. 리사이즈 및 고해상도(DPR) 캔버스 설정
+             * 9. 리사이즈 및 고해상도(DPR) 캔버스 설정
              * ==========================================
              */
             function resizeCanvas() {
                 const dpr = window.devicePixelRatio || 1;
 
-                // 메인 게임 캔버스
                 const rect = container.getBoundingClientRect();
                 viewW = Math.max(rect.width, 280);
                 viewH = Math.max(rect.height, 280);
@@ -583,7 +870,6 @@
                 target.x = viewW / 2;
                 target.y = viewH * 0.43;
 
-                // 전용 조준 게이지 캔버스
                 const gRect = gaugeContainer.getBoundingClientRect();
                 gaugeW = Math.max(gRect.width, 240);
                 gaugeH = Math.max(gRect.height, 36);
@@ -595,8 +881,7 @@
 
             /**
              * ==========================================
-             * 8. 서브픽셀 조준 게이지 캔버스 렌더링
-             *    (모션 트레일 + 정중앙 골드 글로우)
+             * 10. 서브픽셀 조준 게이지 캔버스 렌더링
              * ==========================================
              */
             function drawGauge() {
@@ -607,14 +892,12 @@
                 const cursorX = padX + gaugePos * usableW;
                 const centerX = w / 2;
 
-                // 정중앙(0.5)에 가까워질수록 0.0 -> 1.0으로 강해지는 집중도
                 const distFromCenter = Math.abs(gaugePos - 0.5);
                 const centerFocus = Math.max(0, 1 - distFromCenter / 0.20);
                 const glowIntensity = centerFocus * centerFocus;
 
                 gCtx.clearRect(0, 0, w, h);
 
-                // 1) 배경 그라데이션 트랙
                 const bgGrad = gCtx.createLinearGradient(0, 0, w, 0);
                 bgGrad.addColorStop(0.0,  '#ef4444');
                 bgGrad.addColorStop(0.18, '#f97316');
@@ -628,7 +911,6 @@
                 gCtx.fillStyle = bgGrad;
                 gCtx.fillRect(0, 0, w, h);
 
-                // 2) 트랙 상단 입체 하이라이트 및 하단 음영
                 const glossGrad = gCtx.createLinearGradient(0, 0, 0, h);
                 glossGrad.addColorStop(0.0,  'rgba(255, 255, 255, 0.35)');
                 glossGrad.addColorStop(0.45, 'rgba(255, 255, 255, 0.05)');
@@ -637,7 +919,6 @@
                 gCtx.fillStyle = glossGrad;
                 gCtx.fillRect(0, 0, w, h);
 
-                // 3) 정중앙(10점) 골드 존 은은한 글로우 피드백
                 const bullZoneW = Math.max(usableW * 0.09, 14);
                 const centerGlowGrad = gCtx.createRadialGradient(centerX, h / 2, 2, centerX, h / 2, bullZoneW * 1.4);
                 centerGlowGrad.addColorStop(0, `rgba(253, 224, 71, ${0.28 + glowIntensity * 0.6})`);
@@ -646,7 +927,6 @@
                 gCtx.fillStyle = centerGlowGrad;
                 gCtx.fillRect(centerX - bullZoneW * 1.5, 0, bullZoneW * 3, h);
 
-                // 정중앙 기준선
                 gCtx.save();
                 gCtx.strokeStyle = `rgba(255, 255, 255, ${0.78 + glowIntensity * 0.22})`;
                 gCtx.lineWidth = 2;
@@ -656,15 +936,13 @@
                 gCtx.stroke();
                 gCtx.restore();
 
-                // 4) 모션 트레일(잔상) 렌더링 - 최근 14프레임 궤적
                 const trailCount = gaugeTrail.length;
                 if (trailCount > 1) {
                     for (let i = 0; i < trailCount - 1; i++) {
-                        const t = (i + 1) / trailCount;
-                        const posNorm = gaugeTrail[i];
-                        const tx = padX + posNorm * usableW;
-                        const alpha = t * t * 0.36;
-                        const width = 3 + t * 5;
+                        const ratio = (i + 1) / trailCount;
+                        const tx = padX + gaugeTrail[i] * usableW;
+                        const alpha = ratio * ratio * 0.36;
+                        const width = 3 + ratio * 5;
 
                         gCtx.fillStyle = glowIntensity > 0.25
                             ? `rgba(253, 224, 71, ${alpha})`
@@ -675,7 +953,6 @@
                     }
                 }
 
-                // 5) 메인 커서(조준선) 렌더링 + 중앙 집중 골드 글로우
                 gCtx.save();
                 const cursorW = 8;
                 const cursorH = h - 4;
@@ -689,13 +966,11 @@
                     gCtx.shadowBlur = 5;
                 }
 
-                // 외곽 흰색/골드 테두리
                 gCtx.fillStyle = glowIntensity > 0.35 ? '#fef08a' : '#ffffff';
                 gCtx.beginPath();
                 gCtx.roundRect(cursorX - cursorW / 2 - 1.5, cursorY, cursorW + 3, cursorH, 5);
                 gCtx.fill();
 
-                // 내부 코어 바
                 gCtx.shadowBlur = 0;
                 gCtx.fillStyle = glowIntensity > 0.6 ? '#b45309' : '#0f172a';
                 gCtx.beginPath();
@@ -707,7 +982,7 @@
 
             /**
              * ==========================================
-             * 9. UI 업데이트 함수
+             * 11. UI 업데이트 함수
              * ==========================================
              */
             function updateDifficultyUI() {
@@ -765,12 +1040,12 @@
                 el.style.top = `${y}px`;
 
                 if (score === 10) {
-                    el.innerHTML = `<div class="text-xl sm:text-2xl text-yellow-300" style="text-shadow: 0 2px 6px rgba(0,0,0,0.6);">🎯 BULLSEYE!</div><div class="text-lg text-white" style="text-shadow: 0 2px 4px rgba(0,0,0,0.6);">+10점</div>`;
+                    el.innerHTML = `<div class="text-xl sm:text-2xl text-yellow-300" style="text-shadow: 0 2px 6px rgba(0,0,0,0.6);">🎯 BULLSEYE!</div><div class="text-lg text-white" style="text-shadow: 0 2px 4px rgba(0,0,0,0.6);">+10</div>`;
                 } else if (score === 0) {
-                    el.innerHTML = `<div class="text-lg text-slate-200" style="text-shadow: 0 2px 4px rgba(0,0,0,0.6);">빗나감 (0점)</div>`;
+                    el.innerHTML = `<div class="text-lg text-slate-200" style="text-shadow: 0 2px 4px rgba(0,0,0,0.6);">${t().missText}</div>`;
                 } else {
                     const colorClass = score >= 8 ? 'text-red-300' : score >= 5 ? 'text-sky-200' : 'text-white';
-                    el.innerHTML = `<div class="text-2xl ${colorClass}" style="text-shadow: 0 2px 5px rgba(0,0,0,0.6);">+${score}점</div>`;
+                    el.innerHTML = `<div class="text-2xl ${colorClass}" style="text-shadow: 0 2px 5px rgba(0,0,0,0.6);">+${score}</div>`;
                 }
 
                 popupLayer.appendChild(el);
@@ -781,7 +1056,7 @@
 
             /**
              * ==========================================
-             * 10. 점수 판정 (실제 바람 적용 탄착점 기준) 및 발사 로직
+             * 12. 점수 판정 및 발사 로직
              * ==========================================
              */
             function calculateScoreFromRadius(rNorm) {
@@ -810,18 +1085,13 @@
                     shootBtn.classList.add('opacity-60', 'cursor-not-allowed');
                 }
 
-                // 1) 게이지 기반 기본 좌우 오차 (-0.5 ~ +0.5 -> 과녁 반지름 기준 비율)
                 const signedErr = gaugePos - 0.5;
                 const aimDx = signedErr * (target.r * 2.15);
-
-                // 2) 바람에 의한 최종 좌우 편향 (m/s 1당 과녁 반지름의 약 9% 이동)
                 const windDriftPx = wind * (target.r * 0.09);
 
-                // 최종 탄착 좌표 (과녁 중심 기준)
                 const finalDx = aimDx + windDriftPx;
                 const finalDy = (Math.random() - 0.5) * (Math.abs(aimDx) < target.r * 0.12 ? target.r * 0.06 : target.r * 0.24);
 
-                // 실제 바람이 적용된 탄착점 거리 기준으로 최종 점수 계산
                 const distFromCenter = Math.hypot(finalDx, finalDy);
                 const rNorm = distFromCenter / target.r;
                 const score = calculateScoreFromRadius(rNorm);
@@ -852,24 +1122,18 @@
                     setHighScore(currentDiff, total);
                 }
 
-                if (resultDiffNameEl) resultDiffNameEl.textContent = DIFFICULTIES[currentDiff].name;
+                if (resultDiffNameEl) resultDiffNameEl.textContent = t().diffs[currentDiff] || currentDiff;
                 if (resultTotalEl) resultTotalEl.textContent = String(total);
                 if (resultBestEl) resultBestEl.textContent = String(bestToShow);
                 if (newRecordBadgeEl) newRecordBadgeEl.classList.toggle('hidden', !isNewRecord);
 
-                if (total >= 90) {
-                    if (resultEmojiEl) resultEmojiEl.textContent = '👑';
-                    if (resultRankTextEl) resultRankTextEl.textContent = '전설의 명궁이시네요!';
-                } else if (total >= 75) {
-                    if (resultEmojiEl) resultEmojiEl.textContent = '🏆';
-                    if (resultRankTextEl) resultRankTextEl.textContent = '훌륭한 솜씨입니다!';
-                } else if (total >= 50) {
-                    if (resultEmojiEl) resultEmojiEl.textContent = '👏';
-                    if (resultRankTextEl) resultRankTextEl.textContent = '좋은 기록이에요!';
-                } else {
-                    if (resultEmojiEl) resultEmojiEl.textContent = '🎯';
-                    if (resultRankTextEl) resultRankTextEl.textContent = '조금만 더 집중해 보세요!';
+                if (resultEmojiEl) {
+                    if (total >= 90) resultEmojiEl.textContent = '👑';
+                    else if (total >= 75) resultEmojiEl.textContent = '🏆';
+                    else if (total >= 50) resultEmojiEl.textContent = '👏';
+                    else resultEmojiEl.textContent = '🎯';
                 }
+                if (resultRankTextEl) resultRankTextEl.textContent = getRankMessage(total);
 
                 updateScoreUI();
                 if (resultModal) resultModal.classList.remove('hidden');
@@ -897,18 +1161,16 @@
 
             /**
              * ==========================================
-             * 11. 메인 캔버스 드로잉 함수 (배경, 바람결, 과녁, 화살)
+             * 13. 메인 캔버스 드로잉 함수
              * ==========================================
              */
             function drawBackground() {
-                // 하늘 그라데이션
                 const skyGrad = ctx.createLinearGradient(0, 0, 0, viewH * 0.65);
                 skyGrad.addColorStop(0, '#38bdf8');
                 skyGrad.addColorStop(1, '#bae6fd');
                 ctx.fillStyle = skyGrad;
                 ctx.fillRect(0, 0, viewW, viewH);
 
-                // 구름
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
                 const drawCloud = (cx, cy, s) => {
                     ctx.beginPath();
@@ -920,7 +1182,6 @@
                 drawCloud(viewW * 0.14, viewH * 0.16, 1.0);
                 drawCloud(viewW * 0.76, viewH * 0.13, 0.85);
 
-                // 먼 산 능선
                 ctx.fillStyle = '#34d399';
                 ctx.beginPath();
                 ctx.moveTo(0, viewH * 0.62);
@@ -931,14 +1192,12 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // 잔디 필드
                 const grassGrad = ctx.createLinearGradient(0, viewH * 0.58, 0, viewH);
                 grassGrad.addColorStop(0, '#22c55e');
                 grassGrad.addColorStop(1, '#15803d');
                 ctx.fillStyle = grassGrad;
                 ctx.fillRect(0, viewH * 0.58, viewW, viewH * 0.42);
 
-                // 잔디 줄무늬 디테일
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
                 for (let i = 0; i < 6; i++) {
                     const y = viewH * 0.62 + i * (viewH * 0.07);
@@ -983,13 +1242,11 @@
                 const ty = target.y + sy;
                 const r = target.r;
 
-                // 바닥 그림자
                 ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
                 ctx.beginPath();
                 ctx.ellipse(target.x, ty + r * 1.38, r * 0.9, r * 0.18, 0, 0, Math.PI * 2);
                 ctx.fill();
 
-                // 나무 과녁 받침대 (삼각대)
                 ctx.strokeStyle = '#78350f';
                 ctx.lineWidth = Math.max(8, r * 0.1);
                 ctx.lineCap = 'round';
@@ -1006,7 +1263,6 @@
                 ctx.lineTo(tx, ty + r * 1.32);
                 ctx.stroke();
 
-                // 동심원 과녁 (1~10점)
                 const rings = [
                     { factor: 1.0, color: '#ffffff', stroke: '#94a3b8' },
                     { factor: 0.9, color: '#ffffff', stroke: '#cbd5e1' },
@@ -1030,7 +1286,6 @@
                     ctx.stroke();
                 });
 
-                // 정중앙 X 마크
                 ctx.strokeStyle = 'rgba(0,0,0,0.45)';
                 ctx.lineWidth = 1.5;
                 ctx.beginPath();
@@ -1089,7 +1344,6 @@
                 if (!flyingArrow) return;
                 const p = Math.min(Math.max(flyingArrow.progress, 0), 1);
 
-                // 바람에 의해 진행률의 제곱(p*p)으로 점진적으로 좌우로 휘어지는 궤적
                 const baseX = flyingArrow.startX + (flyingArrow.aimX - flyingArrow.startX) * p;
                 const driftOffset = flyingArrow.windDriftPx * (p * p);
                 const x = baseX + driftOffset;
@@ -1098,8 +1352,6 @@
                 const arcHeight = Math.sin(p * Math.PI) * 95;
                 const y = linearY - arcHeight;
                 const scale = 1.6 - p * 0.6;
-
-                // 비행 기울기 (바람 방향 반영)
                 const tilt = (flyingArrow.windDriftPx / 180) * p;
 
                 ctx.save();
@@ -1136,18 +1388,15 @@
 
             /**
              * ==========================================
-             * 12. 메인 게임 루프 (dt 클램핑 + 사인파 + lerp)
+             * 14. 메인 게임 루프
              * ==========================================
              */
             function gameLoop(timestamp) {
-                if (!lastTime) {
-                    lastTime = timestamp;
-                }
+                if (!lastTime) lastTime = timestamp;
                 const rawDt = (timestamp - lastTime) / 1000;
-                const dt = Math.min(Math.max(rawDt, 0), 0.05); // dt 클램핑 (최대 0.05초)
+                const dt = Math.min(Math.max(rawDt, 0), 0.05);
                 lastTime = timestamp;
 
-                // 사인파(Math.sin) 기반의 부드러운 가감속 진자 운동 + 속도 lerp 보간
                 if (gameState === 'aiming') {
                     const lerpFactor = 1 - Math.exp(-dt * 8);
                     currentOmega += (targetOmega - currentOmega) * lerpFactor;
@@ -1161,7 +1410,6 @@
                     }
                 }
 
-                // 비행 중인 화살 업데이트
                 if (gameState === 'flying' && flyingArrow) {
                     flyingArrow.progress += dt / flyingArrow.duration;
                     if (flyingArrow.progress >= 1) {
@@ -1184,7 +1432,6 @@
                         if (scores.length >= TOTAL_ARROWS) {
                             setTimeout(finishGame, 650);
                         } else {
-                            // 다음 발을 쏘기 전에 바람 랜덤 갱신
                             rollWind();
                             gameState = 'aiming';
                             if (shootBtn) {
@@ -1195,7 +1442,6 @@
                     }
                 }
 
-                // 과녁 흔들림 감쇠
                 let sx = 0;
                 let sy = 0;
                 if (targetShake > 0.1) {
@@ -1212,8 +1458,6 @@
                 drawTarget(sx, sy);
                 drawStuckArrows(sx, sy);
                 drawFlyingArrow();
-
-                // 고해상도 조준 게이지 캔버스 매 프레임 렌더링
                 drawGauge();
 
                 requestAnimationFrame(gameLoop);
@@ -1221,7 +1465,7 @@
 
             /**
              * ==========================================
-             * 13. 이벤트 리스너 안전 등록
+             * 15. 이벤트 리스너 안전 등록
              * ==========================================
              */
             window.addEventListener('resize', resizeCanvas);
@@ -1247,6 +1491,19 @@
                     }
                 }
             });
+
+            if (langSelect) {
+                langSelect.addEventListener('change', (e) => {
+                    const nextLang = e.target.value;
+                    if (I18N[nextLang]) {
+                        currentLang = nextLang;
+                        try {
+                            window.localStorage.setItem('mini_archery_lang', currentLang);
+                        } catch (err) {}
+                        applyLanguage();
+                    }
+                });
+            }
 
             if (shareScoreBtn) {
                 shareScoreBtn.addEventListener('click', () => {
@@ -1288,6 +1545,7 @@
 
             // 초기화 및 루프 시작
             resizeCanvas();
+            applyLanguage();
             updateDifficultyUI();
             rollWind();
             updateScoreUI();
